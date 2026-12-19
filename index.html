@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Razorpay Payment Gateway - Live Integration</title>
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 24px;
+            padding: 40px;
+            max-width: 500px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .logo {
+            width: 64px;
+            height: 64px;
+            background: linear-gradient(135deg, #3395ff, #072654);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 16px;
+            font-size: 32px;
+        }
+
+        h1 {
+            font-size: 28px;
+            font-weight: 800;
+            color: #1a1a1a;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            font-size: 15px;
+            font-family: 'Inter', sans-serif;
+            transition: all 0.3s ease;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #3395ff;
+            box-shadow: 0 0 0 3px rgba(51, 149, 255, 0.1);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #3395ff, #072654);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(51, 149, 255, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .status {
+            margin-top: 20px;
+            padding: 16px;
+            border-radius: 12px;
+            display: none;
+        }
+
+        .status.success {
+            background: #d1fae5;
+            color: #065f46;
+            border: 2px solid #10b981;
+            display: block;
+        }
+
+        .status.error {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 2px solid #ef4444;
+            display: block;
+        }
+
+        .status.info {
+            background: #dbeafe;
+            color: #1e40af;
+            border: 2px solid #3b82f6;
+            display: block;
+        }
+
+        .payment-history {
+            margin-top: 32px;
+            padding-top: 24px;
+            border-top: 2px solid #e5e7eb;
+        }
+
+        .payment-history h3 {
+            font-size: 18px;
+            margin-bottom: 16px;
+            color: #1a1a1a;
+        }
+
+        .payment-item {
+            padding: 12px;
+            background: #f9fafb;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .payment-amount {
+            font-weight: 700;
+            color: #10b981;
+        }
+
+        .payment-status {
+            font-size: 12px;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+
+        .status-paid {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .spinner {
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo">💳</div>
+            <h1>Razorpay Payment</h1>
+            <p class="subtitle">Secure payment gateway integration</p>
+        </div>
+
+        <form id="paymentForm">
+            <div class="form-group">
+                <label>Customer Name</label>
+                <input type="text" id="customerName" placeholder="Enter your name" required>
+            </div>
+
+            <div class="form-group">
+                <label>Email Address</label>
+                <input type="email" id="customerEmail" placeholder="your@email.com" required>
+            </div>
+
+            <div class="form-group">
+                <label>Phone Number</label>
+                <input type="tel" id="customerPhone" placeholder="10-digit mobile number" pattern="[0-9]{10}" required>
+            </div>
+
+            <div class="form-group">
+                <label>Amount (₹)</label>
+                <input type="number" id="paymentAmount" placeholder="Enter amount" min="1" required>
+            </div>
+
+            <div class="form-group">
+                <label>Payment Description</label>
+                <input type="text" id="paymentDescription" placeholder="What is this payment for?" value="Product Purchase">
+            </div>
+
+            <button type="submit" class="btn" id="payButton">
+                <span id="btnText">💳 Pay Now with Razorpay</span>
+                <div class="spinner" id="btnSpinner" style="display:none;"></div>
+            </button>
+        </form>
+
+        <div class="status" id="statusMessage"></div>
+
+        <div class="payment-history" id="paymentHistory" style="display:none;">
+            <h3>📊 Recent Payments</h3>
+            <div id="paymentsList"></div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:3000/api';
+
+        // Handle form submission
+        document.getElementById('paymentForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const name = document.getElementById('customerName').value;
+            const email = document.getElementById('customerEmail').value;
+            const phone = document.getElementById('customerPhone').value;
+            const amount = parseFloat(document.getElementById('paymentAmount').value);
+            const description = document.getElementById('paymentDescription').value;
+
+            if (!name || !email || !phone || !amount) {
+                showStatus('Please fill all required fields', 'error');
+                return;
+            }
+
+            if (amount < 1) {
+                showStatus('Amount must be at least ₹1', 'error');
+                return;
+            }
+
+            await initiatePayment(name, email, phone, amount, description);
+        });
+
+        // Initiate payment flow
+        async function initiatePayment(name, email, phone, amount, description) {
+            setLoading(true);
+            showStatus('Creating payment order...', 'info');
+
+            try {
+                // Step 1: Create order on backend
+                const orderResponse = await fetch(`${API_BASE}/create-order`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        amount: amount,
+                        currency: 'INR',
+                        receipt: `receipt_${Date.now()}`,
+                        notes: {
+                            name: name,
+                            email: email,
+                            phone: phone,
+                            description: description
+                        }
+                    })
+                });
+
+                const orderData = await orderResponse.json();
+
+                if (!orderData.success) {
+                    throw new Error(orderData.error || 'Failed to create order');
+                }
+
+                showStatus('Order created. Opening Razorpay checkout...', 'info');
+
+                // Step 2: Open Razorpay checkout
+                const options = {
+                    key: orderData.key,
+                    amount: orderData.order.amount,
+                    currency: orderData.order.currency,
+                    name: 'Your Business Name',
+                    description: description,
+                    order_id: orderData.order.id,
+                    handler: async function(response) {
+                        await verifyPayment(response, name, email, amount);
+                    },
+                    prefill: {
+                        name: name,
+                        email: email,
+                        contact: phone
+                    },
+                    theme: {
+                        color: '#3395ff'
+                    },
+                    modal: {
+                        ondismiss: function() {
+                            showStatus('Payment cancelled by user', 'error');
+                            setLoading(false);
+                        }
+                    }
+                };
+
+                const rzp = new Razorpay(options);
+                
+                rzp.on('payment.failed', function(response) {
+                    showStatus(`Payment failed: ${response.error.description}`, 'error');
+                    setLoading(false);
+                });
+
+                rzp.open();
+
+            } catch (error) {
+                console.error('Payment error:', error);
+                showStatus(`Error: ${error.message}`, 'error');
+                setLoading(false);
+            }
+        }
+
+        // Verify payment on backend
+        async function verifyPayment(response, name, email, amount) {
+            showStatus('Verifying payment...', 'info');
+
+            try {
+                const verifyResponse = await fetch(`${API_BASE}/verify-payment`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        razorpay_order_id: response.razorpay_order_id,
+                        razorpay_payment_id: response.razorpay_payment_id,
+                        razorpay_signature: response.razorpay_signature
+                    })
+                });
+
+                const verifyData = await verifyResponse.json();
+
+                if (verifyData.success) {
+                    showStatus(`✅ Payment successful! ID: ${response.razorpay_payment_id}`, 'success');
+                    loadPaymentHistory();
+                } else {
+                    throw new Error(verifyData.error || 'Payment verification failed');
+                }
+
+            } catch (error) {
+                showStatus(`Verification error: ${error.message}`, 'error');
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        // Load payment history
+        async function loadPaymentHistory() {
+            try {
+                const response = await fetch(`${API_BASE}/payments`);
+                const data = await response.json();
+
+                if (data.success && data.payments.length > 0) {
+                    const historyDiv = document.getElementById('paymentHistory');
+                    const listDiv = document.getElementById('paymentsList');
+                    
+                    historyDiv.style.display = 'block';
+                    
+                    // Show last 5 payments
+                    const recentPayments = data.payments.slice(-5).reverse();
+                    
+                    listDiv.innerHTML = recentPayments.map(payment => `
+                        <div class="payment-item">
+                            <div>
+                                <div style="font-weight:600;">₹${payment.amount.toLocaleString('en-IN')}</div>
+                                <div style="font-size:12px;color:#666;">${payment.notes?.description || 'Payment'}</div>
+                            </div>
+                            <div style="text-align:right;">
+                                <div class="payment-status ${payment.status === 'paid' ? 'status-paid' : 'status-pending'}">
+                                    ${payment.status.toUpperCase()}
+                                </div>
+                                <div style="font-size:11px;color:#999;margin-top:4px;">
+                                    ${new Date(payment.createdAt).toLocaleDateString('en-IN')}
+                                </div>
+                            </div>
+                        </div>
+                    `).join('');
+                }
+            } catch (error) {
+                console.error('Failed to load payment history:', error);
+            }
+        }
+
+        // Helper functions
+        function showStatus(message, type) {
+            const statusDiv = document.getElementById('statusMessage');
+            statusDiv.textContent = message;
+            statusDiv.className = `status ${type}`;
+        }
+
+        function setLoading(loading) {
+            const btn = document.getElementById('payButton');
+            const btnText = document.getElementById('btnText');
+            const spinner = document.getElementById('btnSpinner');
+            
+            btn.disabled = loading;
+            btnText.style.display = loading ? 'none' : 'inline';
+            spinner.style.display = loading ? 'block' : 'none';
+        }
+
+        // Load payment history on page load
+        loadPaymentHistory();
+    </script>
+</body>
+</html>
